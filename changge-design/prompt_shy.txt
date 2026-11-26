@@ -1,0 +1,3 @@
+Use your image generation tool to EDIT the attached image (it is a chibi game sprite), then copy the resulting PNG file to ./shy.png in the current directory. Do not write any code or do anything else.
+
+Edit instructions: keep EVERYTHING identical — same character, same hair, ears, pearl headband, peach-blossom pins, outfit, ribbons, pose, framing, size, position, canvas size, crayon style and pure white background. Still NO arms or hands. ONLY change the facial expression: she is shy and flustered: eyes squeezed shut drawn as '> <' shapes, a tiny wavy embarrassed mouth, and noticeably bigger, deeper pink blush on both cheeks.

@@ -1,0 +1,224 @@
+<title>长歌琴键盘</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+  /* Layout: a scroll-like column — reference qin on the left of the header, then a 3-up gallery of keyboard concepts that stacks on phones. */
+  :root {
+    --bg: #eef3f1;          /* rice-paper with a jade tint */
+    --surface: #ffffff;
+    --ink: #1d2a2c;         /* ink */
+    --muted: #5d6f6c;
+    --line: #d4e0dc;
+    --jade: #2f8f73;        /* jade green */
+    --silk: #2d5a9a;        /* Changge silk blue */
+    --plum: #d9668a;        /* plum blossom */
+    --stage: #dfe8e5;       /* image stage behind cut-outs */
+    --chip: #e3efe9;
+    --font-display: "Ma Shan Zheng", "STKaiti", "KaiTi", serif;
+    --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1a1d; --surface: #152427; --ink: #e5efec; --muted: #9db2ae; --line: #24393c;
+      --jade: #6fd2ac; --silk: #8db4ef; --plum: #f093b0; --stage: #1c2f33; --chip: #1d3434;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1a1d; --surface: #152427; --ink: #e5efec; --muted: #9db2ae; --line: #24393c;
+    --jade: #6fd2ac; --silk: #8db4ef; --plum: #f093b0; --stage: #1c2f33; --chip: #1d3434;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.7;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 32px 56px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+
+  header { display: grid; grid-template-columns: 132px 1fr; gap: 28px; align-items: center; }
+  .ref { margin: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .ref img { width: 132px; height: auto; border-radius: 10px; background: #0b1214; display: block; }
+  .ref figcaption { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+  .intro { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 6vw, 60px); line-height: 1.05; margin: 0; letter-spacing: .04em; text-wrap: balance; }
+  h1 span { color: var(--jade); }
+  .lede { margin: 0; color: var(--muted); max-width: 62ch; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; border-block: 1px solid var(--line); padding-block: 14px; }
+  .seg { display: inline-flex; background: var(--chip); border-radius: 999px; padding: 4px; gap: 4px; }
+  .seg button {
+    font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--muted); padding: 6px 16px; border-radius: 999px; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .seg button:focus-visible, .card button:focus-visible, dialog button:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .card button.stage {
+    all: unset; cursor: zoom-in; display: block; background: var(--stage); aspect-ratio: 4 / 3; max-width: 100%;
+    background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--muted) 18%, transparent) 1px, transparent 0);
+    background-size: 14px 14px;
+  }
+  .card .stage img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 10px; }
+  .meta { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .card h2 { font-family: var(--font-display); font-weight: 400; font-size: 26px; margin: 0; line-height: 1.2; letter-spacing: .03em; }
+  .code { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+  .desc { margin: 0; font-size: 14px; color: var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+  .chip { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--chip); color: var(--muted); }
+  .chip.style-q { color: var(--jade); }
+  .chip.style-r { color: var(--silk); }
+  .fit { font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; margin: 4px 0 0; }
+  .fit b { color: var(--ink); font-weight: 500; }
+  .pick { border-color: color-mix(in srgb, var(--jade) 55%, var(--line)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--jade) 40%, transparent); }
+  .badge { font-size: 12px; color: var(--plum); font-weight: 500; letter-spacing: .04em; }
+
+  .next { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 32px; }
+  .next h3 { font-family: var(--font-display); font-weight: 400; font-size: 26px; margin: 0; grid-column: 1 / -1; }
+  .next p { margin: 0; font-size: 14px; color: var(--muted); max-width: 62ch; }
+  .next p b { color: var(--ink); font-weight: 500; }
+
+  dialog { border: 0; padding: 0; background: var(--surface); color: var(--ink); border-radius: 14px; max-width: min(1100px, 94vw); width: 100%; }
+  dialog::backdrop { background: rgba(8, 16, 18, .72); }
+  dialog .box { display: flex; flex-direction: column; }
+  dialog img { width: 100%; height: auto; max-height: 78vh; object-fit: contain; background: var(--stage); display: block; }
+  dialog .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; }
+  dialog .bar span { font-family: var(--font-display); font-size: 24px; }
+  dialog button { font: inherit; border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+
+  @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) {
+    .grid { grid-template-columns: 1fr; }
+    header { grid-template-columns: 84px 1fr; gap: 16px; }
+    .ref img { width: 84px; }
+    .next { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .card .stage img { transition: transform .25s ease; }
+    .card .stage:hover img { transform: scale(1.03); }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <figure class="ref">
+      <img src="img/qin_ref.webp" alt="长歌门的琴：蓝色丝绦、卷轴、梅花与发光琴弦">
+      <figcaption>参考 · 长歌琴</figcaption>
+    </figure>
+    <div class="intro">
+      <h1>长歌<span>琴</span>键盘</h1>
+      <p class="lede">以长歌门的琴为参考，用本地 Codex 生成了 6 款给长歌小萝莉用的键盘外观。可以单独看键盘，也可以切到「配上小萝莉」，看按 KuroCat 里真实位置和比例摆好的效果。点图放大。</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="显示方式">
+      <button type="button" id="mode-kb" aria-pressed="true">单独键盘</button>
+      <button type="button" id="mode-mock" aria-pressed="false">配上小萝莉</button>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--silk)"></i>写实游戏风</span>
+      <span><i style="background:var(--jade)"></i>Q 版蜡笔风（和小萝莉同画风）</span>
+    </div>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <section class="next">
+    <h3>选定之后怎么放进 KuroCat</h3>
+    <p><b>键盘外壳用图片，按键仍然用代码画。</b>现在 App 里每个键按下时会下沉、发光，跟着你的真实按键走。如果整把键盘换成一张图，这些就没了。所以做法是把选中款的琴身、卷轴、丝绦、梅花抠成外壳图层，按键改成和它配色一致的代码按键。</p>
+    <p><b>需要再出一张「空琴身」。</b>让 Codex 以选中款为底，生成去掉键帽、只留外壳的版本（俯视角度要和 App 一致），然后我把键位对齐进去。65% 和 108 键两种布局各需要一张。</p>
+  </section>
+</div>
+
+<dialog id="viewer" aria-label="放大查看">
+  <div class="box">
+    <img id="viewer-img" alt="">
+    <div class="bar"><span id="viewer-title"></span><button type="button" id="viewer-close">关闭</button></div>
+  </div>
+</dialog>
+
+<script>
+  const KB = [
+    { id: 'v1_guqin', code: 'A', name: '墨玉古琴', style: 'r',
+      desc: '整个外壳是一张横放的古琴：墨青色断纹漆面，七根银弦从键帽上方横贯而过，前沿一排白玉琴徽，键帽是白玉色。右侧挂蓝丝绦和玉环。',
+      chips: ['古琴琴身', '七弦', '白玉键帽'],
+      fit: '<b>适配：</b>键帽浅、字清楚，打字高亮好认；写实质感和蜡笔画风的小萝莉反差较大。' },
+    { id: 'v2_scroll', code: 'B', name: '卷轴画卷', style: 'r',
+      desc: '前沿是一卷浅蓝卷轴，面板是画着水墨梅枝的旧绢，右端垂下深蓝丝绦和玉环流苏，修饰键上印着小梅花。',
+      chips: ['卷轴', '水墨梅枝', '丝绦流苏'],
+      fit: '<b>适配：</b>颜色清雅，和小萝莉的白青衣服很搭；右侧流苏垂得很长，放进 App 要裁短。' },
+    { id: 'v3_strings', code: 'C', name: '冰弦夜明', style: 'r',
+      desc: '深蓝琴架横放，后沿绷着发光的青色琴弦，键帽是半透明的冰晶，从内部透出微光；两端是卷轴，下方挂玉环。',
+      chips: ['发光琴弦', '冰晶键帽', '夜明'],
+      fit: '<b>适配：</b>最有仙气；但键帽本身就在发光，按键高亮不容易看出来，字也偏淡。' },
+    { id: 'v4_nightglow', code: 'D', name: '夜光长歌', style: 'r',
+      desc: '午夜蓝漆身配金色云纹描边和青色边光，两侧垂蓝色丝绸，前沿是卷轴和发光琴弦，左上一枝粉梅，右侧挂玉璧流苏。',
+      chips: ['最像参考图', '金色云纹', '发光字符'],
+      fit: '<b>适配：</b>和参考琴最接近，很华丽；细节多，缩到 App 里的尺寸会有点挤。' },
+    { id: 'v5_chibi', code: 'E', name: 'Q 版小琴', style: 'q', pick: true,
+      desc: '圆滚滚的薄荷白小琴，前面一卷小卷轴，右端系着薄荷丝带蝴蝶结和玉坠，点缀几朵粉桃花；键帽像棉花糖。',
+      chips: ['同画风', '棉花糖键帽', '蝴蝶结'],
+      fit: '<b>适配：</b>和小萝莉画风、配色最一致，缩小后依然清楚，按键高亮也好看。' },
+    { id: 'v6_jade', code: 'F', name: '青瓷云琴', style: 'q', pick: true,
+      desc: '青瓷色琴身，两端是云头造型，披着半透明薄荷飘带，前沿一串珍珠（呼应她的珍珠发箍），两端有带小树枝的梅花；Esc、回车、空格是薄荷色。',
+      chips: ['同画风', '珍珠串', '云头琴身'],
+      fit: '<b>适配：</b>和小萝莉呼应最多（珍珠、梅枝、飘带）；空白键帽没有字，要靠代码补上字符。' },
+  ];
+
+  const grid = document.getElementById('grid');
+  let mode = 'kb';
+  try { mode = localStorage.getItem('qinkb-mode') || 'kb'; } catch (e) {}
+
+  function src(k) { return 'img/' + k.id + (mode === 'mock' ? '_mock' : '') + '.webp'; }
+
+  function render() {
+    grid.innerHTML = KB.map(k => `
+      <article class="card${k.pick ? ' pick' : ''}">
+        <button type="button" class="stage" data-id="${k.id}" aria-label="放大查看 ${k.name}">
+          <img src="${src(k)}" alt="${k.name}键盘${mode === 'mock' ? '配长歌小萝莉的效果' : ''}" loading="lazy">
+        </button>
+        <div class="meta">
+          <div class="title-row"><h2>${k.name}</h2><span class="code">${k.pick ? '<span class="badge">推荐</span> · ' : ''}方案 ${k.code}</span></div>
+          <p class="desc">${k.desc}</p>
+          <p class="fit">${k.fit}</p>
+          <div class="chips">
+            <span class="chip ${k.style === 'q' ? 'style-q' : 'style-r'}">${k.style === 'q' ? 'Q 版蜡笔风' : '写实游戏风'}</span>
+            ${k.chips.map(c => `<span class="chip">${c}</span>`).join('')}
+          </div>
+        </div>
+      </article>`).join('');
+    document.getElementById('mode-kb').setAttribute('aria-pressed', String(mode === 'kb'));
+    document.getElementById('mode-mock').setAttribute('aria-pressed', String(mode === 'mock'));
+  }
+
+  function setMode(m) {
+    mode = m;
+    try { localStorage.setItem('qinkb-mode', m); } catch (e) {}
+    render();
+  }
+  document.getElementById('mode-kb').addEventListener('click', () => setMode('kb'));
+  document.getElementById('mode-mock').addEventListener('click', () => setMode('mock'));
+
+  const dlg = document.getElementById('viewer');
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('button.stage');
+    if (!b) return;
+    const k = KB.find(x => x.id === b.dataset.id);
+    document.getElementById('viewer-img').src = src(k);
+    document.getElementById('viewer-img').alt = k.name;
+    document.getElementById('viewer-title').textContent = '方案 ' + k.code + ' · ' + k.name;
+    dlg.showModal();
+  });
+  document.getElementById('viewer-close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+  render();
+</script>

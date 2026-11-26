@@ -284,11 +284,11 @@ function syncUI(): void {
   });
   const renderModeRowEl = document.getElementById('render-mode-row');
   if (renderModeRowEl) {
-    renderModeRowEl.classList.toggle('hidden', settings.catBreed === 'dafeiyu');
+    renderModeRowEl.classList.toggle('hidden', (settings.catBreed === 'dafeiyu' || settings.catBreed === 'changge'));
   }
   const collarRowEl = document.getElementById('collar-row');
   if (collarRowEl) {
-    collarRowEl.classList.toggle('hidden', renderMode === '2d' || settings.catBreed === 'dafeiyu');
+    collarRowEl.classList.toggle('hidden', renderMode === '2d' || (settings.catBreed === 'dafeiyu' || settings.catBreed === 'changge'));
   }
 
   const headphoneMode =
@@ -300,7 +300,7 @@ function syncUI(): void {
   });
   const headphoneRowEl = document.getElementById('headphone-row');
   if (headphoneRowEl) {
-    headphoneRowEl.classList.toggle('hidden', settings.catBreed === 'dafeiyu');
+    headphoneRowEl.classList.toggle('hidden', (settings.catBreed === 'dafeiyu' || settings.catBreed === 'changge'));
   }
 
   const headerEl = document.getElementById('menu-header');

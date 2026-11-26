@@ -2,6 +2,108 @@ import idleUrl from './assets/dafeiyu/notail_idle.png';
 import blinkUrl from './assets/dafeiyu/notail_blink.png';
 import shyUrl from './assets/dafeiyu/notail_shy.png';
 import happyUrl from './assets/dafeiyu/notail_happy2.png';
+import cgIdleUrl from './assets/changge/changge_idle.webp';
+import cgBlinkUrl from './assets/changge/changge_blink.webp';
+import cgShyUrl from './assets/changge/changge_shy.webp';
+import cgHappyUrl from './assets/changge/changge_happy.webp';
+import cgBalloonUrl from './assets/changge/changge_balloon.png';
+
+type Pt = readonly [number, number];
+type ExprKey = 'idle' | 'blink' | 'shy' | 'happy';
+
+/** Per-character art & anchor data (all points normalized to the sprite's 224:278 frame). */
+export interface SpriteCharacterProfile {
+  id: string;
+  sprites: Record<ExprKey, string>;
+  /** 'live2d' = BigFish sapphire-eye overlay; 'dots' = repaint simple bean eyes shifted toward gaze. */
+  eyeStyle: 'live2d' | 'dots';
+  eyeL: Pt;
+  eyeR: Pt;
+  eyeRadius: Pt;
+  skinColor: string;
+  eyeColor: string;
+  gazeOrigin: Pt;
+  cheekL: Pt;
+  cheekR: Pt;
+  shoulderL: Pt;
+  shoulderR: Pt;
+  prop: 'whaleTail' | 'balloon';
+  balloonUrl?: string;
+  balloonAnchor?: Pt;
+  /** Normalized y of the balloon knot inside its image (string attaches here). */
+  balloonKnotY?: number;
+  arm: {
+    sleeve: readonly [string, string, string];
+    outline: string;
+    trim: string;
+    bead: string;
+    cuffFill: string;
+    cuffStroke: string;
+  };
+  particles: { heart: string; drop: string };
+  rippleColor: string;
+  /** Extra arm reach toward the mouse (logical px) when the desk layout puts the mouse further out. */
+  mouseReachBonus?: number;
+}
+
+export const BIGFISH_PROFILE: SpriteCharacterProfile = {
+  id: 'dafeiyu',
+  sprites: { idle: idleUrl, blink: blinkUrl, shy: shyUrl, happy: happyUrl },
+  eyeStyle: 'live2d',
+  eyeL: [0.39, 0.476],
+  eyeR: [0.598, 0.476],
+  eyeRadius: [0.03, 0.03],
+  skinColor: '#fde7df',
+  eyeColor: '#1e2a55',
+  gazeOrigin: [0.49, 0.495],
+  cheekL: [0.372, 0.562],
+  cheekR: [0.616, 0.562],
+  shoulderL: [0.39, 0.653],
+  shoulderR: [0.61, 0.653],
+  prop: 'whaleTail',
+  arm: {
+    sleeve: ['#1f223b', '#272b4b', '#31365e'],
+    outline: '#181a2e',
+    trim: 'rgba(205, 212, 232, 0.85)',
+    bead: '#e7c67b',
+    cuffFill: '#f8f9fe',
+    cuffStroke: '#252844',
+  },
+  particles: { heart: '💙', drop: '💧' },
+  rippleColor: '#67d8ff',
+};
+
+/** 长歌小萝莉 · Changge-sect little disciple (original chibi art generated for KuroCat). */
+export const CHANGGE_PROFILE: SpriteCharacterProfile = {
+  id: 'changge',
+  sprites: { idle: cgIdleUrl, blink: cgBlinkUrl, shy: cgShyUrl, happy: cgHappyUrl },
+  eyeStyle: 'dots',
+  eyeL: [0.394, 0.4825],
+  eyeR: [0.6183, 0.4825],
+  eyeRadius: [0.0184, 0.0297],
+  skinColor: '#fdefe8',
+  eyeColor: '#2b2426',
+  gazeOrigin: [0.506, 0.4825],
+  cheekL: [0.332, 0.542],
+  cheekR: [0.677, 0.542],
+  shoulderL: [0.41, 0.655],
+  shoulderR: [0.59, 0.655],
+  prop: 'balloon',
+  balloonUrl: cgBalloonUrl,
+  balloonAnchor: [0.635, 0.765],
+  balloonKnotY: 0.932,
+  arm: {
+    sleeve: ['#f7fbf8', '#e8f4ee', '#d4ebdf'],
+    outline: '#5d6f66',
+    trim: 'rgba(104, 192, 156, 0.92)',
+    bead: '#f4a9be',
+    cuffFill: '#ffffff',
+    cuffStroke: '#6d8a7c',
+  },
+  particles: { heart: '🌸', drop: '🎵' },
+  rippleColor: '#8fe0bf',
+  mouseReachBonus: 34,
+};
 
 export interface DaFeiYuLayout {
   logicalW: number;
@@ -59,7 +161,9 @@ interface FloatingParticle {
  * support, and adorable hands-covering-eyes password privacy mode.
  */
 export class DaFeiYuRenderer {
-  private sprites: Record<'idle' | 'blink' | 'shy' | 'happy', HTMLImageElement> | null = null;
+  private sprites: Record<ExprKey, HTMLImageElement> | null = null;
+  private balloonImg: HTMLImageElement | null = null;
+  private balloon = { x: 0, y: 0, vx: 0, vy: 0, ready: false };
   private hairBangsCanvas: HTMLCanvasElement | null = null;
   private hairBangsAttempted = false;
 
@@ -124,11 +228,11 @@ export class DaFeiYuRenderer {
   private ripples: WaterRipple[] = [];
   private particles: FloatingParticle[] = [];
 
-  constructor() {
+  constructor(private readonly profile: SpriteCharacterProfile = BIGFISH_PROFILE) {
     // Sprites are lazy-loaded on first render so default cat skins never decode 4 PNGs into RAM.
   }
 
-  private ensureSprites(): Record<'idle' | 'blink' | 'shy' | 'happy', HTMLImageElement> {
+  private ensureSprites(): Record<ExprKey, HTMLImageElement> {
     if (!this.sprites) {
       const mk = (src: string) => {
         const img = new Image();
@@ -137,11 +241,12 @@ export class DaFeiYuRenderer {
         return img;
       };
       this.sprites = {
-        idle: mk(idleUrl),
-        blink: mk(blinkUrl),
-        shy: mk(shyUrl),
-        happy: mk(happyUrl),
+        idle: mk(this.profile.sprites.idle),
+        blink: mk(this.profile.sprites.blink),
+        shy: mk(this.profile.sprites.shy),
+        happy: mk(this.profile.sprites.happy),
       };
+      if (this.profile.balloonUrl) this.balloonImg = mk(this.profile.balloonUrl);
     }
     return this.sprites;
   }
@@ -153,6 +258,11 @@ export class DaFeiYuRenderer {
       }
       this.sprites = null;
     }
+    if (this.balloonImg) {
+      this.balloonImg.src = '';
+      this.balloonImg = null;
+    }
+    this.balloon.ready = false;
     if (this.hairBangsCanvas) {
       this.hairBangsCanvas.width = 0;
       this.hairBangsCanvas.height = 0;
@@ -180,6 +290,7 @@ export class DaFeiYuRenderer {
 
   public onMouseAction(now: number = performance.now()): void {
     this.lastMouseClickAt = now;
+    this.kickBalloon(0.55);
   }
 
   public getHandBusyState(now: number): { leftHeld: number; rightHeld: number; rightBusy: boolean } {
@@ -224,6 +335,7 @@ export class DaFeiYuRenderer {
     this.lastKeyPtY = pt.y;
     this.keyTimes.push(now);
     this.bodyBob = Math.min(1.1, this.bodyBob + 0.72);
+    this.kickBalloon(0.28);
 
     const charX = layout.is108 ? 268 : 192;
     const normX = Math.max(-1, Math.min(1, (pt.x - layout.kbCenterX) / (layout.kbWidth * 0.46)));
@@ -431,7 +543,7 @@ export class DaFeiYuRenderer {
     let gazeTy = 0;
     if (gazeTarget) {
       const g = this.computeGeom(now, layout);
-      const eyeWorld = g.spritePointToWorld(0.49, 0.495);
+      const eyeWorld = g.spritePointToWorld(this.profile.gazeOrigin[0], this.profile.gazeOrigin[1]);
       const wdx = gazeTarget.x - eyeWorld.x;
       const wdy = gazeTarget.y - eyeWorld.y;
       const c = Math.cos(-this.bodyTilt);
@@ -486,6 +598,8 @@ export class DaFeiYuRenderer {
     this.tail.relY += (targetRelY - this.tail.relY) * tLerp;
     this.tail.squash *= Math.exp(-11 * dt);
     this.tail.activeWag = idleWag * (1 - this.tail.phase) + -0.08 * this.tail.phase;
+
+    if (this.profile.prop === 'balloon') this.updateBalloon(dt, now, layout, isHappy);
 
     // 3) Ripples & particles
     for (let i = this.ripples.length - 1; i >= 0; i--) {
@@ -768,22 +882,24 @@ export class DaFeiYuRenderer {
 
     // Draw whale tail behind body sprite & keyboard so its root emerges naturally from her waist
     // and NEVER floats on top of the keyboard or detaches when shifting left for mouseMode (Fixes #11).
-    const tailRoot = g.spritePointToWorld(0.56, 0.785);
-    const tipX = tailRoot.x + this.tail.relX;
-    const tipY = tailRoot.y + this.tail.relY;
-    this.drawWhaleTail(
-      ctx,
-      tailRoot.x,
-      tailRoot.y,
-      tipX,
-      tipY,
-      this.tail.phase,
-      this.tail.activeWag,
-      layout.logicalW,
-      'back',
-    );
+    if (this.profile.prop === 'whaleTail') {
+      const tailRoot = g.spritePointToWorld(0.56, 0.785);
+      const tipX = tailRoot.x + this.tail.relX;
+      const tipY = tailRoot.y + this.tail.relY;
+      this.drawWhaleTail(
+        ctx,
+        tailRoot.x,
+        tailRoot.y,
+        tipX,
+        tipY,
+        this.tail.phase,
+        this.tail.activeWag,
+        layout.logicalW,
+        'back',
+      );
+    }
 
-    let exprKey: 'idle' | 'blink' | 'shy' | 'happy' = 'idle';
+    let exprKey: ExprKey = 'idle';
     if (layout.privacyMode) exprKey = 'blink';
     else if (isHappy || this.moodTier === 2) exprKey = 'happy';
     else if (this.moodTier === 1) exprKey = 'shy';
@@ -802,7 +918,9 @@ export class DaFeiYuRenderer {
       ctx.drawImage(img, -g.drawW * 0.5, -g.drawH + g.pivotOff, g.drawW, g.drawH);
 
       // Live2D eye gaze toward mouse/keyboard when eyes are open
-      if (exprKey === 'idle') {
+      if (exprKey === 'idle' && this.profile.eyeStyle === 'dots') {
+        this.renderDotEyes(ctx, g.drawW, g.drawH, g.pivotOff);
+      } else if (exprKey === 'idle') {
         ctx.save();
         ctx.translate(-g.drawW * 0.5, -g.drawH + g.pivotOff);
         ctx.scale(g.drawW / 224, g.drawH / 278);
@@ -813,8 +931,8 @@ export class DaFeiYuRenderer {
       // Soft natural watercolor cheek blush strictly BELOW her eyes
       if (this.blushLevel > 0.08) {
         const cheeks = [
-          { x: (0.372 - 0.5) * g.drawW, y: 0.562 * g.drawH - g.drawH + g.pivotOff },
-          { x: (0.616 - 0.5) * g.drawW, y: 0.562 * g.drawH - g.drawH + g.pivotOff },
+          { x: (this.profile.cheekL[0] - 0.5) * g.drawW, y: this.profile.cheekL[1] * g.drawH - g.drawH + g.pivotOff },
+          { x: (this.profile.cheekR[0] - 0.5) * g.drawW, y: this.profile.cheekR[1] * g.drawH - g.drawH + g.pivotOff },
         ];
         for (const ch of cheeks) {
           const rX = 11.5 + this.blushLevel * 4.5;
@@ -844,6 +962,8 @@ export class DaFeiYuRenderer {
       }
       ctx.restore();
     }
+
+    if (this.profile.prop === 'balloon') this.drawBalloon(ctx, now, layout);
   }
 
   /** Layer 2 (drawn AFTER keyboard & mouse): water ripples, animated whale tail, plump round hands, particles. */
@@ -854,8 +974,8 @@ export class DaFeiYuRenderer {
     layout: DaFeiYuLayout,
   ): void {
     const g = this.computeGeom(now, layout);
-    const shL = g.spritePointToWorld(0.39, 0.653);
-    const shR = g.spritePointToWorld(0.61, 0.653);
+    const shL = g.spritePointToWorld(this.profile.shoulderL[0], this.profile.shoulderL[1]);
+    const shR = g.spritePointToWorld(this.profile.shoulderR[0], this.profile.shoulderR[1]);
     const tailRoot = g.spritePointToWorld(0.56, 0.785);
 
     const isHappy = !layout.privacyMode && layout.petEnergy > 0.25;
@@ -868,7 +988,7 @@ export class DaFeiYuRenderer {
     for (const rp of this.ripples) {
       ctx.save();
       ctx.globalAlpha = rp.life * 0.82;
-      ctx.strokeStyle = '#67d8ff';
+      ctx.strokeStyle = this.profile.rippleColor;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.55, 0, 0, Math.PI * 2);
@@ -878,7 +998,7 @@ export class DaFeiYuRenderer {
 
     // 2) Only draw the arching front half & fluke of the whale tail in foreground while slapping a key,
     // keeping the waist root strictly behind her body & keyboard bezel!
-    if (this.tail.phase > 0.12) {
+    if (this.profile.prop === 'whaleTail' && this.tail.phase > 0.12) {
       const tipX = tailRoot.x + this.tail.relX;
       const tipY = tailRoot.y + this.tail.relY;
       this.drawWhaleTail(
@@ -908,8 +1028,8 @@ export class DaFeiYuRenderer {
     let rTargetX: number;
     let rTargetY: number;
     if (layout.privacyMode) {
-      const eyeL = g.spritePointToWorld(0.390, 0.476);
-      const eyeR = g.spritePointToWorld(0.598, 0.476);
+      const eyeL = g.spritePointToWorld(this.profile.eyeL[0], this.profile.eyeL[1]);
+      const eyeR = g.spritePointToWorld(this.profile.eyeR[0], this.profile.eyeR[1]);
       const shyBob = Math.sin(now * 0.008) * 1.4;
       lTargetX = eyeL.x;
       lTargetY = eyeL.y + shyBob;
@@ -950,7 +1070,7 @@ export class DaFeiYuRenderer {
     this.leftHand.squash *= Math.exp(-14 * dt);
     this.rightHand.squash *= Math.exp(-14 * dt);
 
-    const maxMouseReach = layout.is108 ? 96 : 88;
+    const maxMouseReach = (layout.is108 ? 96 : 88) + (this.profile.mouseReachBonus ?? 0);
     this.drawChubbyArm(
       ctx,
       shL.x,
@@ -977,7 +1097,7 @@ export class DaFeiYuRenderer {
       ctx.save();
       ctx.globalAlpha = Math.max(0, p.life);
       ctx.font = '14px sans-serif';
-      ctx.fillText(p.kind === 'heart' ? '💙' : '💧', p.x, p.y);
+      ctx.fillText(p.kind === 'heart' ? this.profile.particles.heart : this.profile.particles.drop, p.x, p.y);
       ctx.restore();
     }
   }
@@ -1147,6 +1267,148 @@ export class DaFeiYuRenderer {
     ctx.restore();
   }
 
+  /** Buoyant balloon tied to the sash: underdamped spring + string-length constraint, kicked by typing/clicks. */
+  private kickBalloon(strength: number): void {
+    if (this.profile.prop !== 'balloon' || !this.balloon.ready) return;
+    this.balloon.vy -= 70 * strength;
+    this.balloon.vx += (Math.random() - 0.5) * 70 * strength;
+  }
+
+  private balloonAnchorWorld(now: number, layout: DaFeiYuLayout) {
+    const g = this.computeGeom(now, layout);
+    const a = this.profile.balloonAnchor ?? [0.575, 0.765];
+    return g.spritePointToWorld(a[0], a[1]);
+  }
+
+  private updateBalloon(dt: number, now: number, layout: DaFeiYuLayout, isHappy: boolean): void {
+    const b = this.balloon;
+    const anchor = this.balloonAnchorWorld(now, layout);
+    const bobAmp = isHappy ? 7.5 : layout.privacyMode ? 2.5 : 4.5;
+    const bobRate = isHappy ? 0.0046 : 0.0022;
+    const tx =
+      Math.min(layout.logicalW - 48, anchor.x + 150) + Math.sin(now * 0.0011) * 5 - this.bodyTilt * 70;
+    const ty = Math.max(56, anchor.y - 205) + Math.sin(now * bobRate) * bobAmp;
+    if (!b.ready) {
+      b.x = tx;
+      b.y = ty;
+      b.vx = 0;
+      b.vy = 0;
+      b.ready = true;
+      return;
+    }
+    const step = Math.min(dt, 1 / 30);
+    const k = 24;
+    const c = 3.6;
+    b.vx += ((tx - b.x) * k - b.vx * c) * step;
+    b.vy += ((ty - b.y) * k - b.vy * c) * step;
+    const sp = Math.hypot(b.vx, b.vy);
+    if (sp > 240) {
+      b.vx *= 240 / sp;
+      b.vy *= 240 / sp;
+    }
+    b.x += b.vx * step;
+    b.y += b.vy * step;
+    const maxLen = 240;
+    const dx = b.x - anchor.x;
+    const dy = b.y - anchor.y;
+    const d = Math.hypot(dx, dy);
+    if (d > maxLen) {
+      b.x = anchor.x + (dx / d) * maxLen;
+      b.y = anchor.y + (dy / d) * maxLen;
+      b.vx *= 0.85;
+      b.vy *= 0.85;
+    }
+    b.x = Math.max(44, Math.min(layout.logicalW - 43, b.x));
+    b.y = Math.max(48, b.y);
+  }
+
+  private drawBalloon(ctx: CanvasRenderingContext2D, now: number, layout: DaFeiYuLayout): void {
+    const img = this.balloonImg;
+    const b = this.balloon;
+    if (!img || !b.ready || !img.complete || img.naturalWidth <= 0) return;
+    const anchor = this.balloonAnchorWorld(now, layout);
+    const bw = layout.is108 ? 88 : 84;
+    const bh = bw * (img.naturalHeight / img.naturalWidth);
+    const rot = Math.max(-0.5, Math.min(0.5, Math.atan2(b.x - anchor.x, anchor.y - b.y) * 0.55 + b.vx * 0.0009));
+    const knotOff = bh * ((this.profile.balloonKnotY ?? 0.93) - 0.5);
+    const kx = b.x - Math.sin(rot) * knotOff;
+    const ky = b.y + Math.cos(rot) * knotOff;
+
+    // Soft crayon string with a little sag that trails the balloon's motion
+    const sway = -b.vx * 0.05 + Math.sin(now * 0.0031) * 4;
+    const cx = (anchor.x + kx) * 0.5 + sway;
+    const cy = (anchor.y + ky) * 0.5 + 12;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(40, 34, 36, 0.88)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(anchor.x, anchor.y);
+    ctx.quadraticCurveTo(cx, cy, kx, ky);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(40, 34, 36, 0.28)';
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+    // tiny knot on her sash
+    ctx.fillStyle = '#2b2426';
+    ctx.beginPath();
+    ctx.arc(anchor.x, anchor.y, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(b.x, b.y);
+    ctx.rotate(rot);
+    const squish = Math.min(0.08, Math.abs(b.vy) * 0.0004);
+    ctx.scale(1 - squish, 1 + squish);
+    ctx.drawImage(img, -bw * 0.5, -bh * 0.5, bw, bh);
+    ctx.restore();
+  }
+
+  /**
+   * Bean-eye gaze for simple dot-eyed sprites: softly paints over the original eyes with skin tone,
+   * then redraws them nudged toward the mouse / last key. Untouched sprite pixels when looking straight ahead.
+   */
+  private renderDotEyes(ctx: CanvasRenderingContext2D, drawW: number, drawH: number, pivotOff: number): void {
+    const gx = this.eyeGazeX / 4.6;
+    const gy = this.eyeGazeY / 4.3;
+    const mag = Math.hypot(gx, gy);
+    if (mag < 0.05) return;
+    const alpha = Math.min(1, (mag - 0.05) * 5);
+    const rx = this.profile.eyeRadius[0] * drawW;
+    const ry = this.profile.eyeRadius[1] * drawH;
+    const offX = gx * rx * 0.8;
+    const offY = gy * ry * 0.32;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    for (const e of [this.profile.eyeL, this.profile.eyeR]) {
+      const ex = (e[0] - 0.5) * drawW;
+      const ey = e[1] * drawH - drawH + pivotOff;
+      // 1) feathered skin patch over the original eye
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.scale(1, ry / rx);
+      const R = rx * 1.55 + 1.2;
+      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+      grad.addColorStop(0, this.profile.skinColor);
+      grad.addColorStop(0.78, this.profile.skinColor);
+      grad.addColorStop(1, this.profile.skinColor + '00');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // 2) the moved bean eye
+      ctx.fillStyle = this.profile.eyeColor;
+      ctx.beginPath();
+      ctx.ellipse(ex + offX, ey + offY, rx * 0.98, ry * 0.97, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(ex + offX - rx * 0.28, ey + offY - ry * 0.42, rx * 0.26, ry * 0.18, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   private drawChubbyArm(
     ctx: CanvasRenderingContext2D,
     sx: number,
@@ -1180,9 +1442,10 @@ export class DaFeiYuRenderer {
 
     ctx.save();
     const grad = ctx.createLinearGradient(sx, sy, wx, wy);
-    grad.addColorStop(0, '#1f223b');
-    grad.addColorStop(0.65, '#272b4b');
-    grad.addColorStop(1, '#31365e');
+    const arm = this.profile.arm;
+    grad.addColorStop(0, arm.sleeve[0]);
+    grad.addColorStop(0.65, arm.sleeve[1]);
+    grad.addColorStop(1, arm.sleeve[2]);
 
     ctx.beginPath();
     ctx.moveTo(sx + nx * rSh, sy + ny * rSh);
@@ -1197,7 +1460,7 @@ export class DaFeiYuRenderer {
     ctx.arc(sx, sy, rSh, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = '#181a2e';
+    ctx.strokeStyle = arm.outline;
     ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -1211,13 +1474,13 @@ export class DaFeiYuRenderer {
     ctx.save();
     ctx.translate(sx + ux * trimDist, sy + uy * trimDist);
     ctx.rotate(ang + Math.PI / 2);
-    ctx.strokeStyle = 'rgba(205, 212, 232, 0.85)';
+    ctx.strokeStyle = arm.trim;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(-rCuff + 2, 0);
     ctx.lineTo(rCuff - 2, 0);
     ctx.stroke();
-    ctx.fillStyle = '#e7c67b';
+    ctx.fillStyle = arm.bead;
     ctx.beginPath();
     ctx.arc(0, 0, 1.5, 0, Math.PI * 2);
     ctx.fill();
@@ -1226,8 +1489,8 @@ export class DaFeiYuRenderer {
     ctx.save();
     ctx.translate(wx, wy);
     ctx.rotate(ang + Math.PI / 2);
-    ctx.fillStyle = '#f8f9fe';
-    ctx.strokeStyle = '#252844';
+    ctx.fillStyle = arm.cuffFill;
+    ctx.strokeStyle = arm.cuffStroke;
     ctx.lineWidth = 1.8;
     for (let i = -2; i <= 2; i++) {
       ctx.beginPath();

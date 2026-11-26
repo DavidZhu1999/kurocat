@@ -1,4 +1,56 @@
 <div align="center">
+  <h1>🎵 KuroCat · 长歌小萝莉版</h1>
+  <p><strong>非官方同人修改版</strong>：在开源桌宠 <a href="https://github.com/qianyiai/kurocat">KuroCat</a> 里加了一位长歌门小萝莉，配一把会响的墨玉古琴键盘。</p>
+  <img src="docs/changge-preview.webp" alt="长歌小萝莉：待机、打字（琴弦震动）、握鼠标" width="760" />
+  <p><a href="https://github.com/DavidZhu1999/kurocat/releases/latest"><strong>⬇️ 前往下载页</strong></a></p>
+</div>
+
+## 她会做什么
+
+- **跟着你打字**：两只手在键盘上敲，用鼠标时左手会去握鼠标。
+- **墨玉古琴键盘**：白玉键帽，七根琴弦横在键上，按哪一排，那根弦就亮起来震一下；前沿 13 个琴徽按真古琴的泛音位置排列，打字时会闪。
+- **会看你**：豆豆眼跟着鼠标和刚按下的键转。
+- **有小情绪**：打字快了会害羞脸红，开心时笑眯眯，输入密码时双手捂眼。
+- **青玉气球**系在腰带上，打字和点击时会晃，冒出 🌸🎵。
+- 原版的 6 只猫和大肥鱼都还在，随时可以切换。
+
+## 下载与安装
+
+到 [Releases 下载页](https://github.com/DavidZhu1999/kurocat/releases/latest) 按系统选文件：
+
+| 系统 | 下载文件 |
+|---|---|
+| Windows 10 / 11 | `KuroCat-…-x64-setup.exe` |
+| macOS 10.15+（M 系列和 Intel 通用） | `KuroCat-…-macos-universal.dmg` |
+| Linux（Ubuntu / Debian / 麒麟 / UOS） | `KuroCat-…-linux-amd64.deb` 或 `.AppImage` |
+
+**Windows**：双击安装。如果弹出「Windows 已保护你的电脑」，点「更多信息」→「仍要运行」。浏览器提示文件不常见时选「保留」。
+
+**macOS**：
+1. 打开 `.dmg`，把 `KuroCat.app` 拖进「应用程序」。
+2. 打开「终端」执行一次下面这行，否则会提示「已损坏」或「无法验证开发者」（这个版本没有经过苹果公证）：
+   ```bash
+   xattr -cr /Applications/KuroCat.app
+   ```
+3. 第一次打开时，到「系统设置 → 隐私与安全性」，在 **辅助功能** 和 **输入监控** 里勾选 `KuroCat`。之前装过别的版本的话，先在列表里选中它点 `−` 删掉，再点 `+` 重新添加。
+
+**Linux**：`sudo apt install ./KuroCat-…-linux-amd64.deb`。
+
+**切换到长歌小萝莉**：右键小猫打开设置，或在系统托盘菜单的「切换角色」里选 **🎵 长歌小萝莉**。
+
+> 已经装过官方 KuroCat 的话，这个版本会覆盖它，设置会保留。App 里的「一键更新」只会从本仓库获取新版本，不会被官方版覆盖回去。
+
+## 声明
+
+- 基于 [qianyiai/kurocat](https://github.com/qianyiai/kurocat)（MIT 许可）修改，与 KuroCat 原作者无关，请不要把这个版本的问题反馈给原项目。
+- 长歌小萝莉的立绘、气球和古琴键盘是用 AI 生成的同人原创图，灵感来自《剑侠情缘网络版叁》长歌门；本项目与西山居、金山软件没有任何关系，仅供个人免费使用，请勿商用。
+- 修改内容和全部设计素材（AI 原图与提示词）在 [`changge-design/`](changge-design/) 目录。
+
+---
+
+<sub>以下是原版 KuroCat 的说明，其中「下载」「官方渠道」等内容指的是官方版本。</sub>
+
+<div align="center">
   <img src="website/public/assets/kurocat-icon.png" alt="KuroCat" width="84" height="84" />
   <h1>KuroCat</h1>
   <p>

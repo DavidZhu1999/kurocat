@@ -1,0 +1,21 @@
+Use your image generation tool to create ONE image, then copy the resulting PNG file to ./idle.png in the current directory. Do not write any code or do anything else.
+
+Image to generate: an ORIGINAL chibi desktop-pet character sprite, inspired by (not copied from) the attached fan-art reference. Theme: a little girl disciple of the Changge sect (长歌门) from the wuxia game JX3 — scholarly, poetic, jade-green and white palette.
+
+Art style (match the reference's style): soft fuzzy crayon / pastel outline with slightly furry edges, flat soft colors, super-deformed chibi proportions (huge head ~55% of height, tiny body), minimal face: two small black oval dot eyes, tiny mouth, round pink blush on cheeks. Cute, simple, readable at small size.
+
+Character design:
+- Long straight glossy black hair falling past the waist with a few soft wavy strands, blunt-ish bangs with a center part.
+- Two small dark-grey cat ears on top of the head.
+- A white pearl headband across the top of the head.
+- Pink peach-blossom hairpins on both sides with tiny brown twig branches sticking out.
+- Small white pearl/bead hair ties near the ears.
+- Outfit: Changge-style layered hanfu robe in white and pale mint/jade green, cross-collar, a mint sash at the waist tied in a bow, translucent mint ribbons (披帛) flowing around her.
+- White leggings with thin dark stripes, small dark shoes.
+
+Pose & composition (IMPORTANT, this is a game sprite):
+- Standing, perfectly front-facing, symmetrical, full body visible from top of ears to feet, centered.
+- NO arms and NO hands visible at all — her arms are hidden (sleeves tucked behind the body); the silhouette is head + robe only. Hands will be added separately by code.
+- No balloon, no props, no text, no watermark, no shadow on the ground.
+- Plain pure white background (#FFFFFF), nothing else in the image.
+- Portrait aspect ratio (2:3), character fills about 85% of the height.

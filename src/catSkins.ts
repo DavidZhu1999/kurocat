@@ -303,4 +303,14 @@ export const DEFAULT_BUILTIN_CATS: CatSkinConfig[] = [
     accentColor: '#5cc8ff',
     accentSideColor: '#2563eb',
   },
+  {
+    id: 'changge',
+    name: '长歌小萝莉',
+    emoji: '🎵',
+    builtin: true,
+    furColor: '#1c1a1b',
+    eyeColorTop: '#2b2426',
+    accentColor: '#8fe0bf',
+    accentSideColor: '#3fae84',
+  },
 ];
